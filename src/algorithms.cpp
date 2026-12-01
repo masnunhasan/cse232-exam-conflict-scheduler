@@ -1,8 +1,8 @@
 #include "scheduler.h"
-#include <algorithm>
 
 using namespace std;
 
+// Checks if two courses share at least one enrolled student
 static bool hasCommonStudent(const vector<string>& a, const vector<string>& b) {
     for (const string& s1 : a) {
         for (const string& s2 : b) {
@@ -12,6 +12,7 @@ static bool hasCommonStudent(const vector<string>& a, const vector<string>& b) {
     return false;
 }
 
+// Constructs an undirected graph where edges represent student exam conflicts
 vector<vector<int>> buildConflictGraph(const vector<Course>& courses) {
     int V = (int)courses.size();
     vector<vector<int>> adj(V);
@@ -26,6 +27,7 @@ vector<vector<int>> buildConflictGraph(const vector<Course>& courses) {
     return adj;
 }
 
+// Merges two sorted subarrays of vertices ordered by descending conflict degree
 static void mergeVertices(vector<int>& arr, int left, int mid, int right, const vector<vector<int>>& adj) {
     int n1 = mid - left + 1;
     int n2 = right - mid;
@@ -49,6 +51,7 @@ static void mergeVertices(vector<int>& arr, int left, int mid, int right, const 
     while (j < n2) arr[k++] = R[j++];
 }
 
+// Recursively sorts course vertices by conflict degree using Merge Sort
 static void mergeSortVertices(vector<int>& arr, int left, int right, const vector<vector<int>>& adj) {
     if (left >= right) return;
     int mid = left + (right - left) / 2;
@@ -57,6 +60,7 @@ static void mergeSortVertices(vector<int>& arr, int left, int right, const vecto
     mergeVertices(arr, left, mid, right, adj);
 }
 
+// Assigns exam slots sequentially using Basic Greedy Graph Coloring
 int basicGreedyColoring(int V, const vector<vector<int>>& adj, vector<int>& slot) {
     if (V == 0) return 0;
     slot.assign(V, -1);
@@ -86,6 +90,7 @@ int basicGreedyColoring(int V, const vector<vector<int>>& adj, vector<int>& slot
     return maxSlot + 1;
 }
 
+// Assigns exam slots using Degree-Ordered Greedy Coloring to minimize total slots
 int degreeOrderedGreedyColoring(int V, const vector<vector<int>>& adj, vector<int>& slot) {
     if (V == 0) return 0;
     slot.assign(V, -1);
@@ -120,6 +125,7 @@ int degreeOrderedGreedyColoring(int V, const vector<vector<int>>& adj, vector<in
     return maxSlot + 1;
 }
 
+// Checks if assigning slot c to course u violates any neighbor conflict
 static bool isSafeSlot(int u, int c, const vector<vector<int>>& adj, const vector<int>& slot) {
     for (int neighbor : adj[u]) {
         if (slot[neighbor] == c) return false;
@@ -127,6 +133,7 @@ static bool isSafeSlot(int u, int c, const vector<vector<int>>& adj, const vecto
     return true;
 }
 
+// Recursively attempts to color all courses using at most m exam slots
 static bool solveBacktrack(int u, int V, int m, const vector<vector<int>>& adj, vector<int>& slot) {
     if (u == V) return true;
 
@@ -141,6 +148,7 @@ static bool solveBacktrack(int u, int V, int m, const vector<vector<int>>& adj, 
     return false;
 }
 
+// Finds the exact minimum number of exam slots using Backtracking
 int backtrackingColoring(int V, const vector<vector<int>>& adj, vector<int>& bestSlot, int upperBound) {
     if (V == 0) return 0;
     degreeOrderedGreedyColoring(V, adj, bestSlot);
@@ -156,6 +164,7 @@ int backtrackingColoring(int V, const vector<vector<int>>& adj, vector<int>& bes
     return upperBound;
 }
 
+// Audits the final exam schedule to confirm zero student conflicts exist
 bool verifySchedule(int V, const vector<vector<int>>& adj, const vector<int>& slot) {
     if ((int)slot.size() != V) return false;
     for (int u = 0; u < V; u++) {
